@@ -3,7 +3,7 @@
 // `endpoint` is the provider-specific model id; fill in from each provider's docs.
 
 export type Kind = "video" | "image";
-export type ProviderId = "replicate" | "fal" | "kie" | "runware" | "vertex" | "kling" | "reseller";
+export type ProviderId = "replicate" | "fal" | "kie" | "runware" | "vertex" | "kling" | "reapi" | "wavespeed" | "videorouter" | "whatstoken";
 
 export interface Offer {
   provider: ProviderId;
@@ -24,7 +24,27 @@ export interface Model {
   offers: Offer[];
 }
 
+// Rates marked (ref) are the provider costs the reference studio uses internally (Dec 2026).
+// Token-billed providers: USD/s = tokensPerSec[res] * USD-per-million / 1e6 (480p 9720, 720p 21600, 1080p 48600 tok/s).
+const tok = (usdPerM: number, res: number) => +((res * usdPerM) / 1e6).toFixed(4);
+
 export const MODELS: Model[] = [
+  {
+    id: "wan-3.0", name: "Wan 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
+    offers: [
+      { provider: "reapi", endpoint: "wan-3.0", price720: 0.0504, price1080: 0.1019, audioIncluded: true }, // (ref)
+      { provider: "kie", endpoint: "wan-3.0", price720: 0.08, price1080: 0.16 }, // (ref)
+      { provider: "wavespeed", endpoint: "wan-3.0", price720: 0.10, price1080: 0.20 }, // (ref)
+    ],
+  },
+  {
+    id: "wan-3.0-prime", name: "Wan 3.0 Prime", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
+    offers: [
+      { provider: "reapi", endpoint: "wan-3.0-prime", price720: 0.0798, price1080: 0.1596 }, // (ref)
+      { provider: "kie", endpoint: "wan-3.0-prime", price720: 0.1224, price1080: 0.2448 }, // (ref)
+      { provider: "wavespeed", endpoint: "wan-3.0-prime", price720: 0.15, price1080: 0.30 }, // (ref)
+    ],
+  },
   {
     id: "veo-3.1-lite", name: "Veo 3.1 Lite", kind: "video", modes: ["text", "image"], durations: [4, 6, 8],
     offers: [{ provider: "vertex", endpoint: "veo-3.1-lite", price720: 0.05, price1080: 0.08, audioIncluded: true }],
@@ -34,27 +54,23 @@ export const MODELS: Model[] = [
     offers: [{ provider: "vertex", endpoint: "veo-3.1-fast", price720: 0.10, price1080: 0.12, audioIncluded: true }],
   },
   {
-    id: "wan-3.0", name: "Wan 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10],
-    offers: [{ provider: "reseller", endpoint: "wan-3.0", price720: 0.07, price1080: 0.14, audioIncluded: true }],
-  },
-  {
     id: "kling-3.0", name: "Kling 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10],
     offers: [
       { provider: "kling", endpoint: "kling-v3", price720: 0.084, price1080: 0.112 },
+      { provider: "kie", endpoint: "kling-3.0", price720: 0.126 },
       { provider: "fal", endpoint: "fal-ai/kling-video/v3", price720: 0.153 },
     ],
   },
   {
-    id: "seedance-2.0-fast", name: "Seedance 2.0 Fast", kind: "video", modes: ["text", "image"], durations: [5, 10],
-    offers: [
-      { provider: "reseller", endpoint: "seedance-2.0-fast", price720: 0.084, price1080: 0.183, audioIncluded: true },
-      { provider: "fal", endpoint: "fal-ai/bytedance/seedance/v2/fast", price720: 0.09 },
-    ],
+    id: "seedance-2.5-flash", name: "Seedance 2.5 Flash", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
+    offers: [{ provider: "videorouter", endpoint: "seedance-2.5-flash", price720: 0.168 }], // (ref) 0.1361 * 1.234
   },
   {
-    id: "seedance-2.5", name: "Seedance 2.5", kind: "video", modes: ["text", "image"], durations: [5, 10],
+    id: "seedance-2.5", name: "Seedance 2.5", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
-      { provider: "reseller", endpoint: "seedance-2.5", price720: 0.195, price1080: 0.484, audioIncluded: true },
+      { provider: "whatstoken", endpoint: "seedance-2.5-economy", price720: tok(7.383, 21600), price1080: tok(8.073, 48600), audioIncluded: true }, // (ref) ~$1.59/10s
+      { provider: "reapi", endpoint: "seedance-2.5", price720: 0.201, price1080: 0.347 },
+      { provider: "videorouter", endpoint: "seedance-2.5", price720: 0.2225, price1080: 0.547 }, // (ref)
       { provider: "replicate", endpoint: "bytedance/seedance-2.5", price720: 0.231 },
       { provider: "runware", endpoint: "bytedance:seedance@2.5", price720: 0.233, price1080: 0.614 },
       { provider: "kie", endpoint: "seedance-2.5", price720: 0.315, price1080: 0.79 },
@@ -62,8 +78,16 @@ export const MODELS: Model[] = [
     ],
   },
   {
+    id: "seedance-2.0-fast", name: "Seedance 2.0 Fast", kind: "video", modes: ["text", "image"], durations: [5, 10],
+    offers: [{ provider: "fal", endpoint: "fal-ai/bytedance/seedance/v2/fast", price720: 0.09 }],
+  },
+  {
     id: "seedream-5-flash", name: "Seedream 5.0 Flash", kind: "image", modes: ["text", "image"],
     offers: [{ provider: "replicate", endpoint: "bytedance/seedream-5-flash", pricePerImage: 0.018 }],
+  },
+  {
+    id: "seedream-5.5", name: "Seedream 5.5", kind: "image", modes: ["text", "image"],
+    offers: [{ provider: "fal", endpoint: "fal-ai/bytedance/seedream/v5.5", pricePerImage: 0.043 }], // ref UI shows $0.043 @2K
   },
   {
     id: "nano-banana-2.1", name: "Nano Banana 2.1", kind: "image", modes: ["text", "image"],

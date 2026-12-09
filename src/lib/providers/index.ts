@@ -22,5 +22,8 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
   runware: notYet("Runware", "RUNWARE_API_KEY"),
   vertex: notYet("Google Vertex AI", "GOOGLE_APPLICATION_CREDENTIALS"),
   kling: notYet("Kling API", "KLING_API_KEY"),
-  reseller: notYet("Günstiger Reseller", "RESELLER_API_KEY"),
+  reapi: notYet("reAPI", "REAPI_API_KEY"),
+  wavespeed: notYet("WaveSpeedAI", "WAVESPEED_API_KEY"),
+  videorouter: notYet("VideoRouter", "VIDEOROUTER_API_KEY"),
+  whatstoken: notYet("WhatsToken", "WHATSTOKEN_API_KEY"),
 };
