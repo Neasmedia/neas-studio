@@ -9,6 +9,7 @@ export interface Offer {
   provider: ProviderId;
   endpoint: string;
   // video: USD per second at 720p / 1080p. image: USD per image.
+  price480?: number;
   price720?: number;
   price1080?: number;
   pricePerImage?: number;
@@ -33,7 +34,7 @@ export const MODELS: Model[] = [
     id: "wan-3.0", name: "Wan 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
       { provider: "reapi", endpoint: "wan-3.0", price720: 0.0504, price1080: 0.1019, audioIncluded: true }, // (ref)
-      { provider: "kie", endpoint: "wan-3.0", price720: 0.08, price1080: 0.16 }, // (ref)
+      { provider: "kie", endpoint: "wan/3-0-text-to-video", price720: 0.08, price1080: 0.16 }, // (ref)
       { provider: "wavespeed", endpoint: "wan-3.0", price720: 0.10, price1080: 0.20 }, // (ref)
     ],
   },
@@ -41,7 +42,7 @@ export const MODELS: Model[] = [
     id: "wan-3.0-prime", name: "Wan 3.0 Prime", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
       { provider: "reapi", endpoint: "wan-3.0-prime", price720: 0.0798, price1080: 0.1596 }, // (ref)
-      { provider: "kie", endpoint: "wan-3.0-prime", price720: 0.1224, price1080: 0.2448 }, // (ref)
+      { provider: "kie", endpoint: "wan/3-0-prime-text-to-video", price720: 0.1224, price1080: 0.2448 }, // (ref)
       { provider: "wavespeed", endpoint: "wan-3.0-prime", price720: 0.15, price1080: 0.30 }, // (ref)
     ],
   },
@@ -57,7 +58,7 @@ export const MODELS: Model[] = [
     id: "kling-3.0", name: "Kling 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10],
     offers: [
       { provider: "kling", endpoint: "kling-v3", price720: 0.084, price1080: 0.112 },
-      { provider: "kie", endpoint: "kling-3.0", price720: 0.126 },
+      { provider: "kie", endpoint: "kling/v3-text-to-video", price720: 0.126 },
       { provider: "fal", endpoint: "fal-ai/kling-video/v3", price720: 0.153 },
     ],
   },
@@ -73,7 +74,7 @@ export const MODELS: Model[] = [
       { provider: "videorouter", endpoint: "seedance-2.5", price720: 0.2225, price1080: 0.547 }, // (ref)
       { provider: "replicate", endpoint: "bytedance/seedance-2.5", price720: 0.231 },
       { provider: "runware", endpoint: "bytedance:seedance@2.5", price720: 0.233, price1080: 0.614 },
-      { provider: "kie", endpoint: "seedance-2.5", price720: 0.315, price1080: 0.79 },
+      { provider: "kie", endpoint: "bytedance/seedance-2.5", price720: 0.315, price1080: 0.79 },
       { provider: "fal", endpoint: "fal-ai/bytedance/seedance/v2.5", price720: 0.473, price1080: 1.164 },
     ],
   },
@@ -99,17 +100,21 @@ export const MODELS: Model[] = [
   },
 ];
 
+export const ASPECTS = ["16:9", "9:16", "1:1", "4:3", "3:4"] as const;
+
 export interface Job {
   modelId: string;
   prompt: string;
-  imageUrl?: string;
+  imageUrls?: string[]; // start frame / references (public URLs)
   duration?: number;
-  resolution?: "720p" | "1080p";
+  resolution?: "480p" | "720p" | "1080p";
+  aspect?: (typeof ASPECTS)[number];
+  count?: number; // images per run
 }
 
 export function offerCost(model: Model, offer: Offer, job: Job): number | null {
-  if (model.kind === "image") return offer.pricePerImage ?? null;
-  const perSec = job.resolution === "1080p" ? offer.price1080 : offer.price720;
+  if (model.kind === "image") return offer.pricePerImage != null ? offer.pricePerImage * (job.count ?? 1) : null;
+  const perSec = job.resolution === "1080p" ? offer.price1080 : job.resolution === "480p" ? offer.price480 ?? (offer.price720 != null ? offer.price720 / 2 : undefined) : offer.price720;
   if (perSec == null) return null;
   return perSec * (job.duration ?? model.durations?.[0] ?? 5);
 }

@@ -1,7 +1,7 @@
-import { MODELS } from "@/lib/catalog";
+import { MODELS, ASPECTS } from "@/lib/catalog";
 import { PROVIDERS } from "@/lib/providers";
 
 export function GET() {
-  const configured = Object.fromEntries(Object.entries(PROVIDERS).map(([k, p]) => [k, p.isConfigured()]));
-  return Response.json({ models: MODELS, configured });
+  const providers = Object.fromEntries(Object.entries(PROVIDERS).map(([k, p]) => [k, { label: p.label, configured: p.isConfigured() }]));
+  return Response.json({ models: MODELS, providers, aspects: ASPECTS });
 }

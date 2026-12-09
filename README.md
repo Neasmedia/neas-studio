@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Neas Studio
 
-## Getting Started
+Internes AI-Studio von Neas Media: Video- und Bildgenerierung mit vielen Modellen, Preis vor dem Generieren und automatischem Routing zum günstigsten Anbieter.
 
-First, run the development server:
+## Funktionen
+- **Video-Studio**: Startbild/Referenzen, Prompt, Modell, Dauer, Format, Qualität, 1–4 Varianten, Live-Preis, Verlauf mit „Wiederverwenden“
+- **Bilder**: Prompt-Leiste, Referenzen, 1–4 Bilder pro Durchgang
+- **Routing**: Jedes Modell hat mehrere Anbieter mit Preisen (`src/lib/catalog.ts`). Es wird der günstigste Anbieter mit API-Key genommen; schlägt er fehl, automatisch der nächste.
+- **Kunden-Mappen**: Referenzbilder und Notizen pro Kunde/Marke, im Studio auswählbar
+- **Bibliothek**, **Kosten** (nach Tag, Modell, Anbieter, Mappe, Teammitglied), **Team** (Logins)
+- Ergebnisse werden lokal gespeichert (Anbieter-Links laufen ab).
 
+## Anbieter
+| Anbieter | Status | Env |
+|---|---|---|
+| kie.ai | Adapter fertig | `KIE_API_KEY` |
+| fal.ai | Adapter fertig | `FAL_KEY` |
+| Replicate | Adapter fertig | `REPLICATE_API_TOKEN` |
+| reAPI, WaveSpeed, Google Vertex, Kling, VideoRouter, WhatsToken, Runware | Preise im Katalog, Adapter folgt | – |
+
+Modell-IDs (`endpoint`) in `catalog.ts` vor dem ersten echten Lauf mit der Doku des Anbieters abgleichen. Preise wurden am 09.12.2026 recherchiert und sollten regelmäßig geprüft werden.
+
+## Lokal starten
 ```bash
+cp .env.example .env   # Werte eintragen
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy auf Railway
+1. Neues Projekt → „Deploy from GitHub repo“ → dieses Repo (nutzt das `Dockerfile`).
+2. **Volume** anlegen und auf `/data` mounten (Datenbank + Dateien).
+3. Variablen aus `.env.example` setzen (`APP_URL` = deine Subdomain).
+4. Unter Settings → Networking die eigene Domain (z. B. `studio.deine-domain.de`) hinzufügen und den CNAME beim Domain-Anbieter eintragen.

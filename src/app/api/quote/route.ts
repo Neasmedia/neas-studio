@@ -1,4 +1,4 @@
-import { rankOffers } from "@/lib/router";
+import { rankOffers } from "@/lib/server/jobs";
 
 export async function POST(req: Request) {
   try { return Response.json({ offers: rankOffers(await req.json()) }); }
