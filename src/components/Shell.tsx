@@ -6,6 +6,7 @@ import { api } from "./lib";
 
 const NAV = [
   { href: "/", label: "Video" },
+  { href: "/remix", label: "Remix" },
   { href: "/bilder", label: "Bilder" },
   { href: "/bibliothek", label: "Bibliothek" },
   { href: "/mappen", label: "Kunden-Mappen" },

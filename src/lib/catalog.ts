@@ -14,6 +14,7 @@ export interface Offer {
   price1080?: number;
   pricePerImage?: number;
   audioIncluded?: boolean;
+  remix?: boolean; // accepts a source video + reference images (video remix)
 }
 
 export interface Model {
@@ -33,8 +34,8 @@ export const MODELS: Model[] = [
   {
     id: "wan-3.0", name: "Wan 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
-      { provider: "reapi", endpoint: "wan3.0-video", price480: 0.0263, price720: 0.0504, price1080: 0.1019, audioIncluded: true }, // (ref)
-      { provider: "kie", endpoint: "wan/3-0-video", price480: 0.04, price720: 0.08, price1080: 0.16 }, // (ref)
+      { provider: "reapi", endpoint: "wan3.0-video", remix: true, price480: 0.0263, price720: 0.0504, price1080: 0.1019, audioIncluded: true }, // (ref)
+      { provider: "kie", endpoint: "wan/3-0-video", remix: true, price480: 0.04, price720: 0.08, price1080: 0.16 }, // (ref)
       { provider: "wavespeed", endpoint: "wan-3.0", price720: 0.10, price1080: 0.20 }, // (ref)
       { provider: "fal", endpoint: "alibaba/wan-3.0/text-to-video", price480: 0.05, price720: 0.10, price1080: 0.20 },
     ],
@@ -42,8 +43,8 @@ export const MODELS: Model[] = [
   {
     id: "wan-3.0-prime", name: "Wan 3.0 Prime", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
-      { provider: "reapi", endpoint: "wan3.0-video-prime", price720: 0.0798, price1080: 0.1596 }, // (ref)
-      { provider: "kie", endpoint: "wan/3-0-video-prime", price720: 0.1224, price1080: 0.2448 }, // (ref)
+      { provider: "reapi", endpoint: "wan3.0-video-prime", remix: true, price720: 0.0798, price1080: 0.1596 }, // (ref)
+      { provider: "kie", endpoint: "wan/3-0-video-prime", remix: true, price720: 0.1224, price1080: 0.2448 }, // (ref)
       { provider: "wavespeed", endpoint: "wan-3.0-prime", price720: 0.15, price1080: 0.30 }, // (ref)
       { provider: "fal", endpoint: "alibaba/wan-3.0-prime/text-to-video", price720: 0.15, price1080: 0.30 }, // price assumed = wavespeed, verify
     ],
@@ -72,11 +73,11 @@ export const MODELS: Model[] = [
     id: "seedance-2.5", name: "Seedance 2.5", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
       { provider: "whatstoken", endpoint: "seedance-2.5-economy", price720: tok(7.383, 21600), price1080: tok(8.073, 48600), audioIncluded: true }, // (ref) ~$1.59/10s
-      { provider: "reapi", endpoint: "doubao-seedance-2.5-eco", price720: 0.201, price1080: 0.347 },
+      { provider: "reapi", endpoint: "doubao-seedance-2.5-eco", remix: true, price720: 0.201, price1080: 0.347 },
       { provider: "videorouter", endpoint: "seedance-2.5", price720: 0.2225, price1080: 0.547 }, // (ref)
       { provider: "replicate", endpoint: "bytedance/seedance-2.5", price720: 0.231 },
       { provider: "runware", endpoint: "bytedance:seedance@2.5", price720: 0.233, price1080: 0.614 },
-      { provider: "kie", endpoint: "bytedance/seedance-2-5", price720: 0.315, price1080: 0.79 },
+      { provider: "kie", endpoint: "bytedance/seedance-2-5", remix: true, price720: 0.315, price1080: 0.79 },
       { provider: "fal", endpoint: "fal-ai/bytedance/seedance/v2.5", price720: 0.473, price1080: 1.164 },
     ],
   },
@@ -115,11 +116,16 @@ export interface Job {
   resolution?: "480p" | "720p" | "1080p";
   aspect?: (typeof ASPECTS)[number];
   count?: number; // images per run
+  videoUrls?: string[]; // remix: source video (public URL)
+  refSeconds?: number; // remix: length of the source video, billed on top
 }
+
+export const isRemixModel = (m: Model) => m.offers.some((o) => o.remix);
 
 export function offerCost(model: Model, offer: Offer, job: Job): number | null {
   if (model.kind === "image") return offer.pricePerImage != null ? offer.pricePerImage * (job.count ?? 1) : null;
   const perSec = job.resolution === "1080p" ? offer.price1080 : job.resolution === "480p" ? offer.price480 ?? (offer.price720 != null ? offer.price720 / 2 : undefined) : offer.price720;
   if (perSec == null) return null;
-  return perSec * (job.duration ?? model.durations?.[0] ?? 5);
+  if (job.videoUrls?.length && !offer.remix) return null; // provider can't take a source video
+  return perSec * ((job.duration ?? model.durations?.[0] ?? 5) + (job.videoUrls?.length ? job.refSeconds ?? 0 : 0));
 }

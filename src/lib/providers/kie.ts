@@ -24,7 +24,10 @@ export const kie: Provider = {
       // wan/3-0-video(-prime), bytedance/seedance-2-5
       const res = job.resolution ?? "720p";
       Object.assign(input, { duration: job.duration ?? 5, aspect_ratio: job.aspect ?? "adaptive", resolution: ep.startsWith("wan") ? res.toUpperCase() : res });
-      if (imgs.length === 1) input.first_frame_url = imgs[0];
+      if (job.videoUrls?.length) {
+        input.reference_video_urls = job.videoUrls;
+        if (imgs.length) input.reference_image_urls = imgs;
+      } else if (imgs.length === 1) input.first_frame_url = imgs[0];
       else if (imgs.length) input.reference_image_urls = imgs;
     } else {
       if (job.aspect) input.aspect_ratio = job.aspect;

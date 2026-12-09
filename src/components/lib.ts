@@ -8,7 +8,7 @@ export interface Catalog { models: Model[]; providers: Record<string, ProviderIn
 export interface Ranked { offer: Offer; cost: number; available: boolean }
 export interface JobView {
   id: string; kind: "video" | "image"; modelId: string; modelName: string; provider: string | null; prompt: string;
-  params: { duration?: number; resolution?: string; aspect?: string; count?: number; imageUrls?: string[] };
+  params: { duration?: number; resolution?: string; aspect?: string; count?: number; imageUrls?: string[]; videoUrls?: string[]; refSeconds?: number };
   status: "queued" | "running" | "done" | "failed"; error: string | null; cost: number | null; folderId: number | null;
   createdAt: number; outputs: string[];
 }

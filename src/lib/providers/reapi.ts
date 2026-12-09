@@ -30,7 +30,10 @@ export const reapi: Provider = {
         resolution: job.resolution ?? "720p",
         size: job.aspect ?? "adaptive",
       };
-      if (job.imageUrls?.length === 1) body.image_with_roles = [{ url: job.imageUrls[0], role: "first_frame" }];
+      if (job.videoUrls?.length) {
+        body.video_urls = job.videoUrls;
+        if (job.imageUrls?.length) body.image_with_roles = job.imageUrls.map((url) => ({ url, role: "reference_image" }));
+      } else if (job.imageUrls?.length === 1) body.image_with_roles = [{ url: job.imageUrls[0], role: "first_frame" }];
       else if (job.imageUrls?.length) body.image_with_roles = job.imageUrls.map((url) => ({ url, role: "reference_image" }));
       return post("/videos/generations", body);
     }
