@@ -16,7 +16,8 @@ Internes AI-Studio von Neas Media: Video- und Bildgenerierung mit vielen Modelle
 | kie.ai | Adapter fertig | `KIE_API_KEY` |
 | fal.ai | Adapter fertig | `FAL_KEY` |
 | Replicate | Adapter fertig | `REPLICATE_API_TOKEN` |
-| reAPI, WaveSpeed, Google Vertex, Kling, VideoRouter, WhatsToken, Runware | Preise im Katalog, Adapter folgt | – |
+| reAPI | Adapter fertig | `REAPI_API_KEY` |
+| WaveSpeed, Google Vertex, Kling, VideoRouter, WhatsToken, Runware | Preise im Katalog, Adapter folgt | – |
 
 Modell-IDs (`endpoint`) in `catalog.ts` vor dem ersten echten Lauf mit der Doku des Anbieters abgleichen. Preise wurden am 09.12.2026 recherchiert und sollten regelmäßig geprüft werden.
 

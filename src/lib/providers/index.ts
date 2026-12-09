@@ -3,6 +3,7 @@ import type { Provider } from "./types";
 import { fal } from "./fal";
 import { kie } from "./kie";
 import { replicate } from "./replicate";
+import { reapi } from "./reapi";
 
 export type { Provider } from "./types";
 
@@ -18,7 +19,7 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
   fal,
   kie,
   replicate,
-  reapi: notYet("reAPI"),
+  reapi,
   runware: notYet("Runware"),
   vertex: notYet("Google Vertex AI"),
   kling: notYet("Kling API"),

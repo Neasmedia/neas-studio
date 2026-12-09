@@ -33,7 +33,7 @@ export const MODELS: Model[] = [
   {
     id: "wan-3.0", name: "Wan 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
-      { provider: "reapi", endpoint: "wan-3.0", price720: 0.0504, price1080: 0.1019, audioIncluded: true }, // (ref)
+      { provider: "reapi", endpoint: "wan3.0-video", price720: 0.0504, price1080: 0.1019, audioIncluded: true }, // (ref)
       { provider: "kie", endpoint: "wan/3-0-text-to-video", price720: 0.08, price1080: 0.16 }, // (ref)
       { provider: "wavespeed", endpoint: "wan-3.0", price720: 0.10, price1080: 0.20 }, // (ref)
     ],
@@ -41,7 +41,7 @@ export const MODELS: Model[] = [
   {
     id: "wan-3.0-prime", name: "Wan 3.0 Prime", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
-      { provider: "reapi", endpoint: "wan-3.0-prime", price720: 0.0798, price1080: 0.1596 }, // (ref)
+      { provider: "reapi", endpoint: "wan3.0-video-prime", price720: 0.0798, price1080: 0.1596 }, // (ref)
       { provider: "kie", endpoint: "wan/3-0-prime-text-to-video", price720: 0.1224, price1080: 0.2448 }, // (ref)
       { provider: "wavespeed", endpoint: "wan-3.0-prime", price720: 0.15, price1080: 0.30 }, // (ref)
     ],
@@ -70,7 +70,7 @@ export const MODELS: Model[] = [
     id: "seedance-2.5", name: "Seedance 2.5", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
       { provider: "whatstoken", endpoint: "seedance-2.5-economy", price720: tok(7.383, 21600), price1080: tok(8.073, 48600), audioIncluded: true }, // (ref) ~$1.59/10s
-      { provider: "reapi", endpoint: "seedance-2.5", price720: 0.201, price1080: 0.347 },
+      { provider: "reapi", endpoint: "doubao-seedance-2.5-eco", price720: 0.201, price1080: 0.347 },
       { provider: "videorouter", endpoint: "seedance-2.5", price720: 0.2225, price1080: 0.547 }, // (ref)
       { provider: "replicate", endpoint: "bytedance/seedance-2.5", price720: 0.231 },
       { provider: "runware", endpoint: "bytedance:seedance@2.5", price720: 0.233, price1080: 0.614 },
@@ -88,7 +88,10 @@ export const MODELS: Model[] = [
   },
   {
     id: "seedream-5.5", name: "Seedream 5.5", kind: "image", modes: ["text", "image"],
-    offers: [{ provider: "fal", endpoint: "fal-ai/bytedance/seedream/v5.5", pricePerImage: 0.043 }], // ref UI shows $0.043 @2K
+    offers: [
+      { provider: "reapi", endpoint: "doubao-seedream-5-5", pricePerImage: 0.04 }, // estimate, reAPI prices live on its model page
+      { provider: "fal", endpoint: "fal-ai/bytedance/seedream/v5.5", pricePerImage: 0.043 }, // ref UI shows $0.043 @2K
+    ],
   },
   {
     id: "nano-banana-2.1", name: "Nano Banana 2.1", kind: "image", modes: ["text", "image"],
