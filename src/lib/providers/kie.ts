@@ -1,8 +1,7 @@
 import type { Provider } from "./types";
 
 // kie.ai Market API: POST /api/v1/jobs/createTask, GET /api/v1/jobs/recordInfo?taskId=
-// Model ids (offer.endpoint) must match docs.kie.ai/market/... ; image-to-video variants
-// use the same id with "text-to-video" replaced by "image-to-video".
+// Model ids (offer.endpoint) and input fields per docs.kie.ai/market/... (they differ per model family).
 const KEY = () => process.env.KIE_API_KEY;
 const BASE = (process.env.KIE_BASE_URL || "https://api.kie.ai") + "/api/v1/jobs";
 const headers = () => ({ Authorization: `Bearer ${KEY()}`, "Content-Type": "application/json" });
@@ -11,17 +10,27 @@ export const kie: Provider = {
   label: "kie.ai",
   isConfigured: () => !!KEY(),
   async submit(model, offer, job, callbackUrl) {
-    const i2v = model.kind === "video" && !!job.imageUrls?.length;
+    const imgs = job.imageUrls ?? [];
     const input: Record<string, unknown> = { prompt: job.prompt };
-    if (job.duration) input.duration = String(job.duration);
-    if (job.resolution) input.resolution = job.resolution;
-    if (job.aspect) input.aspect_ratio = job.aspect;
-    if (job.imageUrls?.length) input.image_urls = job.imageUrls;
-    const body = {
-      model: i2v ? offer.endpoint.replace("text-to-video", "image-to-video") : offer.endpoint,
-      ...(callbackUrl ? { callBackUrl: callbackUrl } : {}),
-      input,
-    };
+    const ep = offer.endpoint;
+    if (ep.startsWith("kling")) {
+      // docs.kie.ai/market/kling/kling-3-0
+      Object.assign(input, {
+        duration: String(job.duration ?? 5), aspect_ratio: job.aspect && ["16:9", "9:16", "1:1"].includes(job.aspect) ? job.aspect : "16:9",
+        mode: job.resolution === "1080p" ? "pro" : "std", sound: true, multi_shots: false,
+      });
+      if (imgs.length) input.image_urls = imgs.slice(0, 2);
+    } else if (model.kind === "video") {
+      // wan/3-0-video(-prime), bytedance/seedance-2-5
+      const res = job.resolution ?? "720p";
+      Object.assign(input, { duration: job.duration ?? 5, aspect_ratio: job.aspect ?? "adaptive", resolution: ep.startsWith("wan") ? res.toUpperCase() : res });
+      if (imgs.length === 1) input.first_frame_url = imgs[0];
+      else if (imgs.length) input.reference_image_urls = imgs;
+    } else {
+      if (job.aspect) input.aspect_ratio = job.aspect;
+      if (imgs.length) input.image_urls = imgs;
+    }
+    const body = { model: ep, ...(callbackUrl ? { callBackUrl: callbackUrl } : {}), input };
     const res = await fetch(`${BASE}/createTask`, { method: "POST", headers: headers(), body: JSON.stringify(body) });
     const d = await res.json();
     if (d.code !== 200) throw new Error(`kie ${d.code}: ${d.msg}`);

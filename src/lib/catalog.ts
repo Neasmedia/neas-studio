@@ -33,17 +33,19 @@ export const MODELS: Model[] = [
   {
     id: "wan-3.0", name: "Wan 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
-      { provider: "reapi", endpoint: "wan3.0-video", price720: 0.0504, price1080: 0.1019, audioIncluded: true }, // (ref)
-      { provider: "kie", endpoint: "wan/3-0-text-to-video", price720: 0.08, price1080: 0.16 }, // (ref)
+      { provider: "reapi", endpoint: "wan3.0-video", price480: 0.0263, price720: 0.0504, price1080: 0.1019, audioIncluded: true }, // (ref)
+      { provider: "kie", endpoint: "wan/3-0-video", price480: 0.04, price720: 0.08, price1080: 0.16 }, // (ref)
       { provider: "wavespeed", endpoint: "wan-3.0", price720: 0.10, price1080: 0.20 }, // (ref)
+      { provider: "fal", endpoint: "alibaba/wan-3.0/text-to-video", price480: 0.05, price720: 0.10, price1080: 0.20 },
     ],
   },
   {
     id: "wan-3.0-prime", name: "Wan 3.0 Prime", kind: "video", modes: ["text", "image"], durations: [5, 10, 15],
     offers: [
       { provider: "reapi", endpoint: "wan3.0-video-prime", price720: 0.0798, price1080: 0.1596 }, // (ref)
-      { provider: "kie", endpoint: "wan/3-0-prime-text-to-video", price720: 0.1224, price1080: 0.2448 }, // (ref)
+      { provider: "kie", endpoint: "wan/3-0-video-prime", price720: 0.1224, price1080: 0.2448 }, // (ref)
       { provider: "wavespeed", endpoint: "wan-3.0-prime", price720: 0.15, price1080: 0.30 }, // (ref)
+      { provider: "fal", endpoint: "alibaba/wan-3.0-prime/text-to-video", price720: 0.15, price1080: 0.30 }, // price assumed = wavespeed, verify
     ],
   },
   {
@@ -58,7 +60,7 @@ export const MODELS: Model[] = [
     id: "kling-3.0", name: "Kling 3.0", kind: "video", modes: ["text", "image"], durations: [5, 10],
     offers: [
       { provider: "kling", endpoint: "kling-v3", price720: 0.084, price1080: 0.112 },
-      { provider: "kie", endpoint: "kling/v3-text-to-video", price720: 0.126 },
+      { provider: "kie", endpoint: "kling-3.0/video", price720: 0.126 },
       { provider: "fal", endpoint: "fal-ai/kling-video/v3", price720: 0.153 },
     ],
   },
@@ -74,7 +76,7 @@ export const MODELS: Model[] = [
       { provider: "videorouter", endpoint: "seedance-2.5", price720: 0.2225, price1080: 0.547 }, // (ref)
       { provider: "replicate", endpoint: "bytedance/seedance-2.5", price720: 0.231 },
       { provider: "runware", endpoint: "bytedance:seedance@2.5", price720: 0.233, price1080: 0.614 },
-      { provider: "kie", endpoint: "bytedance/seedance-2.5", price720: 0.315, price1080: 0.79 },
+      { provider: "kie", endpoint: "bytedance/seedance-2-5", price720: 0.315, price1080: 0.79 },
       { provider: "fal", endpoint: "fal-ai/bytedance/seedance/v2.5", price720: 0.473, price1080: 1.164 },
     ],
   },
