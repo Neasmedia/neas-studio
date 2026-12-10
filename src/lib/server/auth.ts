@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 const secret = () => new TextEncoder().encode(process.env.SESSION_SECRET || "dev-secret-change-me");
 export const COOKIE = "neas_session";
@@ -16,8 +16,16 @@ export async function verifyToken(token?: string): Promise<Session | null> {
   try { return (await jwtVerify(token, secret())).payload as unknown as Session; } catch { return null; }
 }
 
+/** Session for requests that carry the API key (see STUDIO_API_KEY in .env.example). */
+async function apiKeySession(): Promise<Session | null> {
+  const key = process.env.STUDIO_API_KEY;
+  if (!key || key.length < 24) return null;
+  if ((await headers()).get("authorization") !== `Bearer ${key}`) return null;
+  return { uid: Number(process.env.STUDIO_API_USER_ID) || 1, email: "api@neas.media", name: "API (Claude)", role: "member" };
+}
+
 export async function getSession() {
-  return verifyToken((await cookies()).get(COOKIE)?.value);
+  return (await verifyToken((await cookies()).get(COOKIE)?.value)) ?? (await apiKeySession());
 }
 
 export async function requireSession() {
