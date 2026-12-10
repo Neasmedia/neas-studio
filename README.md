@@ -21,6 +21,9 @@ Internes AI-Studio von Neas Media: Video- und Bildgenerierung mit vielen Modelle
 
 Modell-IDs (`endpoint`) in `catalog.ts` vor dem ersten echten Lauf mit der Doku des Anbieters abgleichen. Preise wurden am 09.12.2026 recherchiert und sollten regelmäßig geprüft werden.
 
+## API-Zugang (Skripte / Claude)
+Optional `STUDIO_API_KEY` setzen (mindestens 24 Zeichen, z. B. `openssl rand -hex 32`). Dann akzeptieren alle `/api/*`-Routen zusätzlich den Header `Authorization: Bearer <STUDIO_API_KEY>`. Jobs laufen dann auf den Nutzer `STUDIO_API_USER_ID` (Standard: 1, der Admin) und erscheinen unter „API (Claude)“ in Verlauf und Kosten. Ohne die Variable ist der Zugang aus.
+
 ## Lokal starten
 ```bash
 cp .env.example .env   # Werte eintragen
