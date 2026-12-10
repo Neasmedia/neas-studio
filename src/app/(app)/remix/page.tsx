@@ -11,19 +11,19 @@ const MODES: { id: Mode; label: string; hint: string; what: string }[] = [
   { id: "motion", label: "Person / Figur ersetzen", hint: "Bewegung, Kamera und Timing bleiben, die Person kommt aus dem Referenzbild.", what: "z. B. die Frau im Video" },
   { id: "object", label: "Produkt / Objekt tauschen", hint: "Alles bleibt gleich, nur das Objekt wird durch das aus dem Referenzbild ersetzt.", what: "z. B. die Flasche in ihrer Hand" },
   { id: "place", label: "Ort / Hintergrund tauschen", hint: "Person und Bewegung bleiben, die Umgebung kommt aus dem Referenzbild oder Text.", what: "z. B. die Küche" },
-  { id: "free", label: "Frei", hint: "Eigener Prompt. Video1 = Quellvideo, Image1… = Referenzbilder.", what: "" },
+  { id: "free", label: "Frei", hint: "Eigener Prompt. Video 1 = Quellvideo, Image 1 … = Referenzbilder.", what: "" },
 ];
 
 function buildPrompt(mode: Mode, target: string, extra: string, nImages: number) {
-  const imgs = nImages ? Array.from({ length: nImages }, (_, i) => `Image${i + 1}`).join(", ") : "";
+  const imgs = nImages ? Array.from({ length: nImages }, (_, i) => `Image ${i + 1}`).join(", ") : "";
   const t = target.trim();
   let p = "";
   if (mode === "motion")
-    p = `Recreate the motion, gestures, camera movement, timing and framing of Video1 exactly. Replace ${t || "the main subject"} with the person from ${imgs || "the description"}, keeping their face, hair, body and outfit identical to the reference. Keep lighting consistent and natural.`;
+    p = `Recreate the motion, gestures, camera movement, timing and framing of Video 1 exactly. Replace ${t || "the main subject"} with the person from ${imgs || "the description"}, keeping their face, hair, body and outfit identical to the reference. Keep lighting consistent and natural.`;
   else if (mode === "object")
-    p = `Keep Video1 identical: same people, motion, camera, lighting and background. Only replace ${t || "the main product"} with the item shown in ${imgs || "the description"}, matching its exact shape, colors, label and branding, with correct scale, perspective and hand contact.`;
+    p = `Keep Video 1 identical: same people, motion, camera, lighting and background. Only replace ${t || "the main product"} with the item shown in ${imgs || "the description"}, matching its exact shape, colors, label and branding, with correct scale, perspective and hand contact.`;
   else if (mode === "place")
-    p = `Keep the people, their motion and the camera movement of Video1 identical. Replace ${t || "the background and location"} with ${imgs ? `the location shown in ${imgs}` : "the described location"}, with matching lighting, shadows and perspective.`;
+    p = `Keep the people, their motion and the camera movement of Video 1 identical. Replace ${t || "the background and location"} with ${imgs ? `the location shown in ${imgs}` : "the described location"}, with matching lighting, shadows and perspective.`;
   return [p, extra.trim()].filter(Boolean).join(" ");
 }
 
@@ -152,7 +152,7 @@ export default function Remix() {
           <section className="space-y-2">
             <h3 className="text-xs uppercase tracking-wide text-neutral-500">{mode === "free" ? "Prompt" : "Zusatz (optional)"}</h3>
             <textarea value={extra} onChange={(e) => setExtra(e.target.value)} rows={mode === "free" ? 6 : 3} className="input w-full text-sm resize-none"
-              placeholder={mode === "free" ? "z. B. Keep Video1 identical, but the person wears the jacket from Image1." : "z. B. Abendlicht, leichte Filmkörnung"} />
+              placeholder={mode === "free" ? "z. B. Keep Video 1 identical, but the person wears the jacket from Image1." : "z. B. Abendlicht, leichte Filmkörnung"} />
             {mode !== "free" && prompt && (
               <details className="text-[11px] text-neutral-500"><summary className="cursor-pointer">Prompt ansehen</summary><p className="mt-1">{prompt}</p></details>
             )}
