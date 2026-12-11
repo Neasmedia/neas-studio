@@ -32,6 +32,13 @@ export const reapi: Provider = {
       };
       if (job.videoUrls?.length) {
         body.video_urls = job.videoUrls;
+        // Seedance: a source video means "edit this clip" (person/object swap that keeps the rest of the shot).
+        // reAPI requires duration -1 and size "adaptive" for edits.
+        if (offer.endpoint.includes("seedance")) {
+          body.omni_reference_task_type = "edit";
+          body.duration = -1;
+          body.size = "adaptive";
+        }
         if (job.imageUrls?.length) body.image_with_roles = job.imageUrls.map((url) => ({ url, role: "reference_image" }));
       } else if (job.imageUrls?.length === 1) body.image_with_roles = [{ url: job.imageUrls[0], role: "first_frame" }];
       else if (job.imageUrls?.length) body.image_with_roles = job.imageUrls.map((url) => ({ url, role: "reference_image" }));
